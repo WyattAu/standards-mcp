@@ -1,0 +1,11 @@
+[package]
+name = "standards-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Single-instance MCP server for the WyattAu estate gates (doc-lint, spec-audit, conformance, estate registry, canon routing)"
+license = "Apache-2.0"
+
+[dependencies]
+mcp-kit-core = { path = "../mcp-kit-core" }
+serde_json = "1"
+serde_yaml = "0.9"
