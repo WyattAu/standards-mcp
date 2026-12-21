@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      # the estate substrate is a sibling checkout (path dep)
+      - name: Fetch mcp-kit-core (sibling path dep)
+        run: git clone --depth 1 https://github.com/WyattAu/mcp-kit-core.git ../mcp-kit-core
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test (protocol parity + tools + transport)
+        run: cargo test

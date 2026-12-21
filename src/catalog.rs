@@ -262,7 +262,9 @@ impl StandardsCatalog {
 
         let missing: Vec<&Value> = checks
             .iter()
-            .filter(|c| c["required"].as_bool().unwrap_or(false) && !c["ok"].as_bool().unwrap_or(false))
+            .filter(|c| {
+                c["required"].as_bool().unwrap_or(false) && !c["ok"].as_bool().unwrap_or(false)
+            })
             .collect();
         Ok(json!({
             "tier": tier,
@@ -277,8 +279,7 @@ impl StandardsCatalog {
             .get("registry_path")
             .and_then(|v| v.as_str())
             .ok_or("missing arg: registry_path")?;
-        let text =
-            std::fs::read_to_string(resolve(reg)).map_err(|e| format!("read error: {e}"))?;
+        let text = std::fs::read_to_string(resolve(reg)).map_err(|e| format!("read error: {e}"))?;
         let data: Value = serde_yaml::from_str(&text).map_err(|e| format!("yaml error: {e}"))?;
         let repos = data.get("repos").cloned().unwrap_or(Value::Null);
         let mut rows: Vec<Value> = Vec::new();
@@ -354,7 +355,10 @@ fn has_iso_date(line: &str) -> bool {
         w.iter().all(|c| c.is_ascii_digit() || *c == b'-')
             && w[4] == b'-'
             && w[7] == b'-'
-            && line[..i].chars().last().map_or(true, |c| !c.is_ascii_alphanumeric())
+            && line[..i]
+                .chars()
+                .last()
+                .is_none_or(|c| !c.is_ascii_alphanumeric())
     })
 }
 
@@ -369,7 +373,7 @@ fn skip_parts(p: &std::path::Path) -> bool {
 fn walk_md(root: &std::path::Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     walk_files(root, &mut |f| {
-        if f.extension().map_or(false, |e| e == "md") && !skip_parts(f) {
+        if f.extension().is_some_and(|e| e == "md") && !skip_parts(f) {
             out.push(f.to_path_buf());
         }
     });
@@ -383,9 +387,7 @@ fn walk_spec_files(root: &std::path::Path) -> Vec<PathBuf> {
         let name = f
             .file_name()
             .map_or_else(|| "".into(), |e| e.to_string_lossy().to_string());
-        if name.starts_with("SPEC")
-            && f.extension().map_or(false, |e| e == "md")
-            && !skip_parts(f)
+        if name.starts_with("SPEC") && f.extension().is_some_and(|e| e == "md") && !skip_parts(f)
         {
             out.push(f.to_path_buf());
         }

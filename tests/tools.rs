@@ -2,18 +2,16 @@
 //! (truth table, llms.txt, status stamps, oracle lines, docs workflow)
 //! exercised both ways (missing → fail, present → pass).
 
-use serde_json::Value;
 use mcp_kit_core::ToolCatalog;
+use serde_json::Value;
 
 use standards_mcp::catalog::StandardsCatalog;
 use std::fs;
 use std::path::PathBuf;
 
 fn fixture(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "standards-mcp-test-{}-{name}",
-        std::process::id()
-    ));
+    let dir =
+        std::env::temp_dir().join(format!("standards-mcp-test-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("fixture dir");
     dir
@@ -59,7 +57,8 @@ fn fully_conformant_repo_passes() {
 
     let r = checklist(&root, "s");
     assert_eq!(
-        r["conformant"], true,
+        r["conformant"],
+        true,
         "conformance issues: {}",
         serde_json::to_string(&r["checks"]).unwrap()
     );
@@ -100,10 +99,9 @@ fn spec_without_oracle_only_checked_at_tier_s() {
         .filter(|c| !c["ok"].as_bool().unwrap_or(true) && c["required"].as_bool() == Some(true))
         .collect();
     assert!(
-        !k_issues.iter().any(|c| c["artifact"]
-            .as_str()
-            .unwrap()
-            .contains("oracle")),
+        !k_issues
+            .iter()
+            .any(|c| c["artifact"].as_str().unwrap().contains("oracle")),
         "oracle check is tier-s only"
     );
 

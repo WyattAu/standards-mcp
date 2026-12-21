@@ -3,7 +3,7 @@
 //! session contract standards_mcp.py implements, driven through the
 //! in-memory serve_with loop.
 
-use mcp_kit_core::{serve_with, ToolCatalog};
+use mcp_kit_core::serve_with;
 use serde_json::Value;
 use standards_mcp::catalog::StandardsCatalog;
 use std::io::Cursor;
@@ -31,10 +31,12 @@ fn initialize_returns_server_info() {
         "params": {"protocolVersion": "2025-06-18"}
     })]);
     assert_eq!(replies.len(), 1);
-    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "wyattau-standards-mcp");
     assert_eq!(
-        replies[0]["result"]["protocolVersion"],
-        "2025-06-18",
+        replies[0]["result"]["serverInfo"]["name"],
+        "wyattau-standards-mcp"
+    );
+    assert_eq!(
+        replies[0]["result"]["protocolVersion"], "2025-06-18",
         "version negotiation echoes the client's version"
     );
 }
@@ -48,7 +50,9 @@ fn tools_list_matches_python_reference_surface() {
     ]);
     // python: notifications produce no reply; 2 replies total
     assert_eq!(replies.len(), 2);
-    let tools = replies[1]["result"]["tools"].as_array().expect("tools array");
+    let tools = replies[1]["result"]["tools"]
+        .as_array()
+        .expect("tools array");
     let mut names: Vec<&str> = tools
         .iter()
         .map(|t| t["name"].as_str().expect("name"))
@@ -113,7 +117,11 @@ fn malformed_line_gets_skipped_and_session_continues() {
         .filter(|l| !l.is_empty())
         .map(|l| serde_json::from_slice::<Value>(l).expect("valid json line"))
         .collect();
-    assert_eq!(lines.len(), 1, "malformed frame skipped, real request answered");
+    assert_eq!(
+        lines.len(),
+        1,
+        "malformed frame skipped, real request answered"
+    );
     assert_eq!(lines[0]["id"], 5);
 }
 

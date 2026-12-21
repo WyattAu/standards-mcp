@@ -50,11 +50,7 @@ fn catalog() -> Arc<catalog::StandardsCatalog> {
 fn handle_conn(stream: UnixStream, cat: Arc<catalog::StandardsCatalog>) {
     let mut reader = std::io::BufReader::new(stream.try_clone().expect("clone read side"));
     let mut writer = stream;
-    let _ = mcp_kit_core::serve_with(
-        cat.as_ref(),
-        &mut reader,
-        &mut writer,
-    );
+    let _ = mcp_kit_core::serve_with(cat.as_ref(), &mut reader, &mut writer);
 }
 
 fn daemon(socket: &PathBuf) -> i32 {
