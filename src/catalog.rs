@@ -387,8 +387,7 @@ fn walk_spec_files(root: &std::path::Path) -> Vec<PathBuf> {
         let name = f
             .file_name()
             .map_or_else(|| "".into(), |e| e.to_string_lossy().to_string());
-        if name.starts_with("SPEC") && f.extension().is_some_and(|e| e == "md") && !skip_parts(f)
-        {
+        if name.starts_with("SPEC") && f.extension().is_some_and(|e| e == "md") && !skip_parts(f) {
             out.push(f.to_path_buf());
         }
     });

@@ -21,7 +21,7 @@ fn default_socket() -> PathBuf {
     if let Ok(rt) = std::env::var("XDG_RUNTIME_DIR") {
         return PathBuf::from(rt).join("standards-mcp.sock");
     }
-    let uid = unsafe { libc_uid() };
+    let uid = libc_uid();
     PathBuf::from(format!("/run/user/{uid}/standards-mcp.sock"))
 }
 

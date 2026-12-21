@@ -2,7 +2,7 @@
 //! Proves the single-instance path end to end (spawned binaries, real socket),
 //! not just the in-memory serve loop that tests/protocol.rs covers.
 
-use std::io::{BufRead, Write};
+use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn bin(name: &str) -> &'static str {

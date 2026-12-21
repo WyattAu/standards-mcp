@@ -17,7 +17,7 @@ fn fixture(name: &str) -> PathBuf {
     dir
 }
 
-fn checklist(root: &PathBuf, tier: &str) -> Value {
+fn checklist(root: &std::path::Path, tier: &str) -> Value {
     let cat = StandardsCatalog::from_env();
     // direct ToolCatalog::call: the return is the tool's JSON value itself
     // (the content/envelope wrapping happens in the mcp-kit-core serve loop)
