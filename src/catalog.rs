@@ -365,8 +365,8 @@ impl StandardsCatalog {
                 .map(|m| {
                     m.iter()
                         .filter(|(_, e)| {
-                            kind.map_or(true, |k| e.get("kind").and_then(|v| v.as_str()) == Some(k))
-                                && ci.map_or(true, |c| {
+                            kind.is_none_or(|k| e.get("kind").and_then(|v| v.as_str()) == Some(k))
+                                && ci.is_none_or(|c| {
                                     e.get("ci").and_then(|v| v.as_bool()) == Some(c)
                                 })
                         })
