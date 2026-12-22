@@ -2,7 +2,8 @@
 
 Single-instance MCP server for the WyattAu estate gates: doc-lint,
 spec-audit, conformance checklists, estate registry status, canon
-routing. Rust port of the canonical python reference
+routing, estate meta-graph queries (the rust-only addition; the python
+reference exposes the first five). Rust port of the canonical python reference
 (`standards-dist/mcp/standards_mcp.py` — kept for protocol parity).
 
 ## Why

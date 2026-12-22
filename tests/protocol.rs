@@ -63,11 +63,12 @@ fn tools_list_matches_python_reference_surface() {
         vec![
             "conformance_checklist",
             "doc_lint",
+            "estate_graph",
             "estate_status",
             "spec_audit",
             "standards_route"
         ],
-        "same five-tool surface as standards_mcp.py"
+        "the python reference's five tools + estate_graph (the rust-only addition)"
     );
     // schema spot check: doc_lint requires path + tier with the s/k/a/d enum
     let doc_lint = tools.iter().find(|t| t["name"] == "doc_lint").unwrap();

@@ -119,6 +119,18 @@ pub fn tools_schema() -> Value {
             },
         },
         {
+            "name": "estate_graph",
+            "description": "Query the estate meta-graph (github.com/WyattAu/estate-registries graph/estate.meta.graph.json): repo kind/CI/estate deps for one repo, filter repos by kind or CI, or overall counts. Use instead of re-deriving estate facts.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "repo": {"type": "string", "description": "repo name to look up"},
+                    "kind": {"type": "string", "description": "filter repos by kind (crate/python/node/nix/docs/canon/other...)"},
+                    "ci": {"type": "boolean", "description": "filter repos by CI presence"},
+                },
+            },
+        },
+        {
             "name": "standards_route",
             "description": "Route a task across the estate canons: delegate to each canon's router script where one exists (authoritative), fall back to keyword hints where the canon has no --task router.",
             "inputSchema": {
@@ -321,6 +333,53 @@ impl StandardsCatalog {
         }
         Ok(route::run(task, &self.dist))
     }
+
+    fn tool_estate_graph(&self, args: &Value) -> Result<Value, String> {
+        let path = std::env::var("ESTATE_GRAPH")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| {
+                let home = std::env::var("HOME").unwrap_or_default();
+                std::path::PathBuf::from(home).join(
+                    "dev/src/github.com/WyattAu/estate-registries/graph/estate.meta.graph.json",
+                )
+            });
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| format!("graph not found at {}: {e}", path.display()))?;
+        let graph: Value =
+            serde_json::from_str(&text).map_err(|e| format!("graph parse error: {e}"))?;
+        let data = graph.get("data").cloned().unwrap_or(Value::Null);
+        let repos = data.get("repos").cloned().unwrap_or(json!({}));
+
+        if let Some(name) = args.get("repo").and_then(|v| v.as_str()) {
+            return match repos.get(name) {
+                Some(entry) => Ok(json!({"repo": name, "entry": entry})),
+                None => Ok(json!({"repo": name, "error": "not in the estate graph"})),
+            };
+        }
+
+        let kind = args.get("kind").and_then(|v| v.as_str());
+        let ci = args.get("ci").and_then(|v| v.as_bool());
+        if kind.is_some() || ci.is_some() {
+            let mut names: Vec<&str> = repos
+                .as_object()
+                .map(|m| {
+                    m.iter()
+                        .filter(|(_, e)| {
+                            kind.map_or(true, |k| e.get("kind").and_then(|v| v.as_str()) == Some(k))
+                                && ci.map_or(true, |c| {
+                                    e.get("ci").and_then(|v| v.as_bool()) == Some(c)
+                                })
+                        })
+                        .map(|(n, _)| n.as_str())
+                        .collect()
+                })
+                .unwrap_or_default();
+            names.sort_unstable();
+            return Ok(json!({"kind": kind, "ci": ci, "count": names.len(), "repos": names}));
+        }
+
+        Ok(json!({"counts": data.get("counts"), "total_repos": repos.as_object().map(|m| m.len())}))
+    }
 }
 
 // mcp-kit-core: the server implements exactly this trait.
@@ -341,6 +400,7 @@ impl mcp_kit_core::ToolCatalog for StandardsCatalog {
             "conformance_checklist" => self.tool_conformance_checklist(args),
             "estate_status" => self.tool_estate_status(args),
             "standards_route" => self.tool_standards_route(args),
+            "estate_graph" => self.tool_estate_graph(args),
             other => Err(format!("unknown tool {other}")),
         }
     }
