@@ -9,3 +9,6 @@ license = "Apache-2.0"
 mcp-kit-core = { path = "../mcp-kit-core" }
 serde_json = "1"
 serde_yaml = "0.9"
+
+[profile.test]
+overflow-checks = true
